@@ -1,121 +1,154 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import earthLogo from "../assets/earth.png";
 
-const Home = () => {
+const Login = () => {
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // Basic validation
+    if (!formData.email || !formData.password) {
+      alert("Please fill all fields.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Login failed");
+        return;
+      }
+
+      // Save logged in user
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      alert("Login Successful 🌿");
+
+      // Redirect to Home page
+      navigate("/");
+
+    } catch (error) {
+      console.error(error);
+      alert("Unable to connect to server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen flex">
 
-      {/* 🔝 NAVBAR */}
-      <nav className="flex items-center justify-between px-6 py-3 bg-white shadow-md">
-        
-        {/* Logo */}
-        <div className="flex items-center gap-2">
-          <img src={earthLogo} alt="logo" className="w-10" />
-          <h1 className="text-xl font-bold text-green-700">
-            Dharticare 🌿
-          </h1>
-        </div>
+      {/* LEFT */}
+      <div className="hidden md:flex w-1/2 flex-col items-center justify-center bg-green-50 p-10">
 
-        {/* Center Icons */}
-        <div className="flex items-center gap-6 text-xl">
-          <span className="cursor-pointer">🏠</span>
-          <span className="cursor-pointer">🔍</span>
-          
-          {/* ➕ Add Post */}
-          <span className="cursor-pointer text-2xl font-bold">➕</span>
-        </div>
+        <img src={earthLogo} alt="logo" className="w-24 mb-6" />
 
-        {/* Right Icons */}
-        <div className="flex items-center gap-4">
-          <span className="cursor-pointer">🎁</span>
-          <span className="cursor-pointer">👤</span>
-        </div>
-      </nav>
+        <h1 className="text-3xl font-bold text-green-700 text-center">
+          Welcome to Dharticare 🌍
+        </h1>
 
-      {/* 🌿 MAIN LAYOUT */}
-      <div className="flex px-6 py-6 gap-6">
+        <p className="text-gray-600 mt-4 text-center max-w-sm">
+          Connect, share and grow while protecting our planet 🌱
+          Track your eco actions, earn rewards 🎁 and use AI to live sustainably.
+        </p>
 
-        {/* 📍 LEFT - STORIES */}
-        <div className="w-1/4 hidden md:block">
-          <div className="bg-white p-4 rounded-xl shadow-md">
-            <h3 className="font-semibold mb-3">Stories</h3>
+        <div className="mt-8 bg-white p-6 rounded-xl shadow-md text-center">
+          <h3 className="text-lg font-semibold text-green-700">
+            🌿 Your Eco Journey Starts Here
+          </h3>
 
-            <div className="flex gap-3 overflow-x-auto">
-              {[1,2,3,4,5].map((item) => (
-                <div key={item} className="flex flex-col items-center">
-                  <div className="w-14 h-14 rounded-full bg-green-300"></div>
-                  <p className="text-xs mt-1">User</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 📍 CENTER - POSTS */}
-        <div className="flex-1 flex flex-col items-center gap-6">
-
-          {/* Post Card */}
-          {[1,2,3].map((post) => (
-            <div key={post} className="bg-white w-full max-w-md rounded-xl shadow-md">
-              
-              {/* Post Header */}
-              <div className="flex items-center gap-3 p-3">
-                <div className="w-10 h-10 rounded-full bg-green-400"></div>
-                <span className="font-semibold">username</span>
-              </div>
-
-              {/* Image */}
-              <div className="h-60 bg-gray-300"></div>
-
-              {/* Actions */}
-              <div className="p-3 flex justify-between">
-                <div className="flex gap-4">
-                  ❤️ 💬 📤
-                </div>
-                <span>🔖</span>
-              </div>
-
-              {/* Caption */}
-              <div className="px-3 pb-3 text-sm">
-                <span className="font-semibold">username</span> Saving Earth 🌱
-              </div>
-
-            </div>
-          ))}
-
-        </div>
-
-        {/* 📍 RIGHT - PROFILE */}
-        <div className="w-1/4 hidden lg:block">
-          <div className="bg-white p-4 rounded-xl shadow-md">
-            
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-green-400"></div>
-              <div>
-                <p className="font-semibold">Anchal</p>
-                <p className="text-sm text-gray-500">Eco Warrior 🌿</p>
-              </div>
-            </div>
-
-            <div className="mt-4 text-sm text-gray-600">
-              🌱 Posts: 10 <br/>
-              🎁 Points: 120 <br/>
-              🌍 Rank: Green Hero
-            </div>
-
-          </div>
+          <p className="text-sm text-gray-500 mt-2">
+            Save nature. Earn points. Get AI guidance.
+          </p>
         </div>
 
       </div>
 
-      {/* 🤖 FLOATING AI BUTTON */}
-      <div className="fixed bottom-6 right-6">
-        <button className="bg-green-500 text-white p-4 rounded-full shadow-lg hover:bg-green-600">
-          🤖
-        </button>
+      {/* RIGHT */}
+      <div className="flex w-full md:w-1/2 items-center justify-center bg-white">
+
+        <div className="w-96 p-8 border rounded-md shadow-md">
+
+          <div className="flex flex-col items-center mb-6">
+            <img src={earthLogo} alt="logo" className="w-12 mb-2" />
+            <h2 className="text-2xl font-semibold text-green-700">
+              Dharticare 🌿
+            </h2>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              value={formData.email}
+              onChange={handleChange}
+              className="p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"
+            />
+
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              value={formData.password}
+              onChange={handleChange}
+              className="p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"
+            />
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-green-500 text-white p-3 rounded-md hover:bg-green-600 disabled:bg-green-300"
+            >
+              {loading ? "Logging in..." : "Log in"}
+            </button>
+
+          </form>
+
+          <p className="text-sm text-center mt-4">
+            Don't have an account?{" "}
+            <span
+              onClick={() => navigate("/signup")}
+              className="text-green-600 cursor-pointer hover:underline"
+            >
+              Sign up
+            </span>
+          </p>
+
+        </div>
+
       </div>
 
     </div>
   );
 };
 
-export default Home;
+export default Login;
